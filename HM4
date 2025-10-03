@@ -1,0 +1,261 @@
+import java.util.*;
+import java.math.BigDecimal;
+
+/** Общий контракт для транспорта (требование п.1) */
+interface IVehicle {
+    void drive();
+    void refuel(); // для электросамоката будет "зарядка"
+}
+
+/** Абстрактная фабрика (п.3) — фабричный метод */
+abstract class VehicleFactory {
+    public abstract IVehicle createVehicle();
+}
+
+enum FuelType { GASOLINE, DIESEL, ELECTRIC, HYBRID }
+enum MotoType { SPORT, TOURING, CRUISER, ADVENTURE }
+
+/** Автомобиль */
+class Car implements IVehicle {
+    private final String brand;
+    private final String model;
+    private final FuelType fuel;
+
+    public Car(String brand, String model, FuelType fuel) {
+        this.brand = brand;
+        this.model = model;
+        this.fuel = fuel;
+    }
+
+    @Override public void drive() {
+        System.out.printf("[Car] %s %s едет по дороге. Топливо: %s%n",
+                brand, model, fuel);
+    }
+    @Override public void refuel() {
+        System.out.printf("[Car] Заправка/зарядка %s %s (%s)%n",
+                brand, model, fuel);
+    }
+
+    @Override public String toString() {
+        return "Car{" + brand + " " + model + ", " + fuel + '}';
+    }
+}
+
+/** Мотоцикл */
+class Motorcycle implements IVehicle {
+    private final MotoType type;
+    private final int engineCc;
+
+    public Motorcycle(MotoType type, int engineCc) {
+        this.type = type;
+        this.engineCc = engineCc;
+    }
+
+    @Override public void drive() {
+        System.out.printf("[Motorcycle] %s, %dcc — рычит и едет.%n", type, engineCc);
+    }
+    @Override public void refuel() {
+        System.out.printf("[Motorcycle] Заправка %s, %dcc%n", type, engineCc);
+    }
+
+    @Override public String toString() {
+        return "Motorcycle{" + type + ", " + engineCc + "cc}";
+    }
+}
+
+/** Грузовик */
+class Truck implements IVehicle {
+    private final BigDecimal payloadTons; // грузоподъёмность в тоннах
+    private final int axles;
+
+    public Truck(BigDecimal payloadTons, int axles) {
+        this.payloadTons = payloadTons;
+        this.axles = axles;
+    }
+
+    @Override public void drive() {
+        System.out.printf("[Truck] Едет с грузом до %s т, осей: %d%n",
+                payloadTons, axles);
+    }
+    @Override public void refuel() {
+        System.out.printf("[Truck] Дозаправка дизелем. Осей: %d%n", axles);
+    }
+
+    @Override public String toString() {
+        return "Truck{" + payloadTons + "t, axles=" + axles + "}";
+    }
+}
+
+class Bus implements IVehicle {
+    private final int seats;
+    private final FuelType fuel;
+
+    public Bus(int seats, FuelType fuel) {
+        this.seats = seats;
+        this.fuel = fuel;
+    }
+
+    @Override public void drive() {
+        System.out.printf("[Bus] Везёт пассажиров: %d мест. Топливо: %s%n", seats, fuel);
+    }
+    @Override public void refuel() {
+        System.out.printf("[Bus] Заправка/зарядка автобуса (%s), %d мест%n", fuel, seats);
+    }
+
+    @Override public String toString() {
+        return "Bus{" + seats + " seats, " + fuel + "}";
+    }
+}
+
+class ElectricScooter implements IVehicle {
+    private final String brand;
+    private final int batteryWh;
+
+    public ElectricScooter(String brand, int batteryWh) {
+        this.brand = brand;
+        this.batteryWh = batteryWh;
+    }
+
+    @Override public void drive() {
+        System.out.printf("[E-Scooter] %s катается бесшумно. Батарея: %d Wh%n", brand, batteryWh);
+    }
+    @Override public void refuel() {
+        System.out.printf("[E-Scooter] Зарядка %s до 100%% (%d Wh)%n", brand, batteryWh);
+    }
+
+    @Override public String toString() {
+        return "ElectricScooter{" + brand + ", " + batteryWh + "Wh}";
+    }
+}
+
+class CarFactory extends VehicleFactory {
+    private final String brand;
+    private final String model;
+    private final FuelType fuel;
+
+    public CarFactory(String brand, String model, FuelType fuel) {
+        this.brand = brand;
+        this.model = model;
+        this.fuel = fuel;
+    }
+    @Override public IVehicle createVehicle() { return new Car(brand, model, fuel); }
+}
+
+class MotorcycleFactory extends VehicleFactory {
+    private final MotoType type;
+    private final int engineCc;
+
+    public MotorcycleFactory(MotoType type, int engineCc) {
+        this.type = type;
+        this.engineCc = engineCc;
+    }
+    @Override public IVehicle createVehicle() { return new Motorcycle(type, engineCc); }
+}
+
+class TruckFactory extends VehicleFactory {
+    private final BigDecimal payloadTons;
+    private final int axles;
+
+    public TruckFactory(BigDecimal payloadTons, int axles) {
+        this.payloadTons = payloadTons;
+        this.axles = axles;
+    }
+    @Override public IVehicle createVehicle() { return new Truck(payloadTons, axles); }
+}
+
+class BusFactory extends VehicleFactory {
+    private final int seats;
+    private final FuelType fuel;
+
+    public BusFactory(int seats, FuelType fuel) {
+        this.seats = seats;
+        this.fuel = fuel;
+    }
+    @Override public IVehicle createVehicle() { return new Bus(seats, fuel); }
+}
+
+class ElectricScooterFactory extends VehicleFactory {
+    private final String brand;
+    private final int batteryWh;
+
+    public ElectricScooterFactory(String brand, int batteryWh) {
+        this.brand = brand;
+        this.batteryWh = batteryWh;
+    }
+    @Override public IVehicle createVehicle() { return new ElectricScooter(brand, batteryWh); }
+}
+
+public class FactoryMethodVehiclesDemo {
+    private static final Scanner SC = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        System.out.println("=== Factory Method: Vehicle System ===");
+        System.out.println("Доступные типы: car, motorcycle, truck, bus, escooter");
+        System.out.println("Введите тип (или 'exit'):");
+
+        while (true) {
+            System.out.print("> ");
+            String type = SC.nextLine().trim().toLowerCase();
+            if (type.equals("exit")) break;
+            if (type.isEmpty()) continue;
+
+            try {
+                VehicleFactory factory = buildFactoryFromInput(type);
+                if (factory == null) {
+                    System.out.println("Неизвестный тип. Попробуйте снова.");
+                    continue;
+                }
+                IVehicle v = factory.createVehicle();
+                System.out.println("Создано: " + v);
+                v.drive();
+                v.refuel();
+            } catch (Exception ex) {
+                System.out.println("Ошибка ввода: " + ex.getMessage());
+            }
+        }
+
+        System.out.println("Выход. Спасибо!");
+    }
+    private static VehicleFactory buildFactoryFromInput(String type) {
+        switch (type) {
+            case "car" -> {
+                System.out.print("Марка (brand): ");
+                String brand = SC.nextLine().trim();
+                System.out.print("Модель (model): ");
+                String model = SC.nextLine().trim();
+                System.out.print("Топливо (GASOLINE/DIESEL/ELECTRIC/HYBRID): ");
+                FuelType fuel = FuelType.valueOf(SC.nextLine().trim().toUpperCase());
+                return new CarFactory(brand, model, fuel);
+            }
+            case "motorcycle" -> {
+                System.out.print("Тип (SPORT/TOURING/CRUISER/ADVENTURE): ");
+                MotoType mt = MotoType.valueOf(SC.nextLine().trim().toUpperCase());
+                System.out.print("Объём двигателя (cc): ");
+                int cc = Integer.parseInt(SC.nextLine().trim());
+                return new MotorcycleFactory(mt, cc);
+            }
+            case "truck" -> {
+                System.out.print("Грузоподъёмность (тонн, например 15.5): ");
+                String tonsStr = SC.nextLine().trim().replace(',', '.');
+                System.out.print("Количество осей: ");
+                int axles = Integer.parseInt(SC.nextLine().trim());
+                return new TruckFactory(new BigDecimal(tonsStr), axles);
+            }
+            case "bus" -> {
+                System.out.print("Количество мест: ");
+                int seats = Integer.parseInt(SC.nextLine().trim());
+                System.out.print("Топливо (GASOLINE/DIESEL/ELECTRIC/HYBRID): ");
+                FuelType fuel = FuelType.valueOf(SC.nextLine().trim().toUpperCase());
+                return new BusFactory(seats, fuel);
+            }
+            case "escooter" -> {
+                System.out.print("Бренд: ");
+                String brand = SC.nextLine().trim();
+                System.out.print("Ёмкость батареи (Wh): ");
+                int wh = Integer.parseInt(SC.nextLine().trim());
+                return new ElectricScooterFactory(brand, wh);
+            }
+            default -> { return null; }
+        }
+    }
+}
